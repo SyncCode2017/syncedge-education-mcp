@@ -1,0 +1,38 @@
+# syncedge-education-mcp
+
+> MCP server (stdio) that turns a learning goal into a structured, week-by-week study syllabus with real
+> courses, YouTube videos and transcripts, PDF guides, GitHub repositories, and documentation.
+
+## What it is for
+Call the tool `build_study_syllabus` when a user asks for a learning path, study plan, curriculum,
+"roadmap to learn X", or a curated shortlist of resources on a topic. It runs the Apify Actor
+`syncedge_solutions~syllabus-resource-aggregator` and returns a compact Markdown report:
+run metrics, the weekly/daily plan, the resource list with URLs, transcript status, warnings, and the
+Actor's own Markdown syllabus.
+
+## Tools
+- `build_study_syllabus(skill, goals?, level?, timeframeWeeks?, hoursPerWeek?, pricing?, platforms?,
+  seedUrls?, includeTranscripts?, maxTranscriptChars?, maxResultsPerPlatform?, language?,
+  useApifyProxy?, maxChargeUsd?, maxWaitMinutes?, includeMarkdown?, includeTranscriptText?,
+  transcriptCharsPerVideo?, maxResources?)`
+  Required: `skill` (string, e.g. "Rust programming"). Everything else is optional with safe defaults
+  (beginner, 12 weeks, 12 h/week, pricing=both, all 7 platforms, transcripts on, English).
+  Returns a text report. `includeTranscriptText=false` by default to protect the context window.
+- `get_syllabus_run(runId, includeMarkdown?, includeTranscriptText?, transcriptCharsPerVideo?,
+  maxResources?)`
+  Re-reads or polls an existing run without paying for a new one.
+
+## Cost and limits
+- Apify pay-per-event: about $0.04 per generated syllabus + $0.01 per extracted YouTube transcript.
+- A run that returns no resources costs nothing. `maxChargeUsd` (default 0.10, min 0.10) caps the run.
+- Typical run time 30-120 s; `maxWaitMinutes` (default 8) bounds the wait.
+- Requires an Apify account and `APIFY_TOKEN` in the server environment.
+
+## Hosted alternative (no install)
+Add `https://mcp.apify.com?tools=syncedge_solutions/syllabus-resource-aggregator` as an MCP server with
+the header `Authorization: Bearer <APIFY_TOKEN>`. The tool is exposed as
+`syncedge_solutions--syllabus-resource-aggregator`.
+
+## Source of truth
+- Apify Actor: https://apify.com/syncedge_solutions/syllabus-resource-aggregator
+- Output schema: `OUTPUT` key-value record, `schemaVersion` "1.0.0"; dataset items are one resource each.

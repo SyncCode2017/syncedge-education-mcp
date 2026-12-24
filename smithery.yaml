@@ -1,0 +1,18 @@
+# Smithery deployment config (https://smithery.ai). Requires `syncedge-education-mcp` to be
+# published on npm; until then, users run the stdio server from a local clone.
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - apifyToken
+    properties:
+      apifyToken:
+        type: string
+        description: Apify API token used to run the syllabus Actor
+  commandFunction: |-
+    (config) => ({
+      command: 'npx',
+      args: ['-y', 'syncedge-education-mcp@latest'],
+      env: { APIFY_TOKEN: config.apifyToken }
+    })
