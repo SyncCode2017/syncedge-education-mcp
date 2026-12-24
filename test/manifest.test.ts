@@ -192,6 +192,10 @@ describe('publishing guard', () => {
     expect(CI).toMatch(/npm run typecheck/);
     expect(CI).toMatch(/npm test/);
     expect(CI).toMatch(/npm run build/);
+    // The publishing guard below checks dist/ exists, so CI has to build before testing.
+    expect(CI.indexOf('npm run build'), 'CI must build before npm test').toBeLessThan(
+      CI.indexOf('npm test'),
+    );
     expect(CI).toMatch(/npm run smoke/);
     // The matrix must stay inside engines.node (>=20).
     const matrix = CI.match(/node:\s*\[([^\]]+)\]/)?.[1] ?? '';
