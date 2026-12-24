@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SERVER_VERSION } from '../src/server.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file: string): string => readFileSync(path.join(ROOT, file), 'utf8');
@@ -117,6 +118,8 @@ describe('publishing guard', () => {
   it('keeps versions and repository links in agreement', () => {
     expect(SERVER_JSON.version).toBe(pkg.version);
     expect(SERVER_JSON.packages[0]?.version).toBe(pkg.version);
+    // The stdio handshake reports the same version as npm and the registry.
+    expect(SERVER_VERSION).toBe(pkg.version);
     expect(pkg.repository.url).toBe(`git+${SERVER_JSON.repository.url}.git`);
     expect(pkg.homepage).toBe(`${SERVER_JSON.repository.url}#readme`);
     expect(pkg.bugs.url).toBe(`${SERVER_JSON.repository.url}/issues`);

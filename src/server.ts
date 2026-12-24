@@ -4,6 +4,7 @@
  */
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import {
   ApifyRequestError,
@@ -20,7 +21,21 @@ import {
 import { formatRunReport, type ReportOptions } from './report.js';
 
 const SERVER_NAME = 'syncedge-education-mcp';
-const SERVER_VERSION = '1.0.0';
+
+/**
+ * Reported in MCP `serverInfo.version`. Read from package.json so the handshake
+ * never drifts from the published release (`../package.json` resolves to the repo
+ * root both from `src/` and from `dist/`).
+ */
+export const SERVER_VERSION: string = (() => {
+  try {
+    const raw = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
+    const version = (JSON.parse(raw) as { version?: unknown }).version;
+    return typeof version === 'string' ? version : '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
+})();
 
 const platforms = ['youtube', 'coursera', 'udemy', 'pdf', 'github', 'docs', 'web'] as const;
 
