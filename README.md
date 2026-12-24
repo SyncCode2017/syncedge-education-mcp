@@ -13,6 +13,13 @@ VS Code, or any other MCP client and formats the result so it fits comfortably i
 - **Get structure, not a link dump** — weekly themes, daily tasks with minutes, ranked resources.
 - **Keep context small** — a compact Markdown report by default; transcript text is opt-in.
 
+```bash
+npx -y syncedge-education-mcp@latest    # npm: https://www.npmjs.com/package/syncedge-education-mcp
+```
+
+Also listed in the official MCP registry as
+[`io.github.SyncCode2017/syncedge-education-mcp`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.SyncCode2017/syncedge-education-mcp).
+
 ## For AI Agents
 
 Add this to your agent's system prompt (or tool description) so it knows when to reach for the tool:
@@ -73,20 +80,31 @@ You need an Apify account and an API token
 A run costs roughly **$0.04** per syllabus plus **$0.01** per extracted YouTube transcript, and the
 free Apify plan includes $5 of monthly usage.
 
-### Option A — run it from source (recommended today)
+### Option A — run it with npx (recommended)
+
+Published on npm: [`syncedge-education-mcp`](https://www.npmjs.com/package/syncedge-education-mcp).
+Add it to your MCP client with the configs below — `npx -y syncedge-education-mcp@latest` fetches
+the package on demand, nothing to clone or build. Runs on Node 20+.
 
 ```bash
-git clone https://github.com/syncedge/syncedge-education-mcp.git
+# try it by hand (Ctrl+C to stop; stdout is the MCP transport, logs go to stderr)
+APIFY_TOKEN=apify_api_your_token npx -y syncedge-education-mcp@latest
+```
+
+<details>
+<summary>Or run it from source</summary>
+
+```bash
+git clone https://github.com/SyncCode2017/syncedge-education-mcp.git
 cd syncedge-education-mcp
 npm install
 npm run build
 ```
 
-Then point your MCP client at `node /absolute/path/to/syncedge-education-mcp/dist/index.js`.
+Then use `"command": "node"` with `"args": ["/absolute/path/to/syncedge-education-mcp/dist/index.js"]`
+in place of the `npx` command shown below.
 
-> **npm package:** once `syncedge-education-mcp` is published to npm, replace the command with
-> `npx -y syncedge-education-mcp@latest` and drop the clone step. (The `smithery.yaml` and `server.json`
-> manifests in this repo assume that published package.)
+</details>
 
 ### Option B — use Apify's hosted MCP server (no install)
 
@@ -118,8 +136,8 @@ Option A gives you the compact report and the `get_syllabus_run` helper instead.
 {
   "mcpServers": {
     "syncedge-education": {
-      "command": "node",
-      "args": ["/absolute/path/to/syncedge-education-mcp/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "syncedge-education-mcp@latest"],
       "env": {
         "APIFY_TOKEN": "apify_api_your_token"
       }
@@ -128,7 +146,8 @@ Option A gives you the compact report and the `get_syllabus_run` helper instead.
 }
 ```
 
-**Cursor** — `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (per project): same `mcpServers` block as above.
+**Cursor** — `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (per project): same `mcpServers` block
+as above.
 
 **VS Code** — `.vscode/mcp.json` uses a `servers` key:
 
@@ -137,8 +156,8 @@ Option A gives you the compact report and the `get_syllabus_run` helper instead.
   "servers": {
     "syncedge-education": {
       "type": "stdio",
-      "command": "node",
-      "args": ["/absolute/path/to/syncedge-education-mcp/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "syncedge-education-mcp@latest"],
       "env": { "APIFY_TOKEN": "apify_api_your_token" }
     }
   }

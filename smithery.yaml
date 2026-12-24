@@ -1,5 +1,6 @@
-# Smithery deployment config (https://smithery.ai). Requires `syncedge-education-mcp` to be
-# published on npm; until then, users run the stdio server from a local clone.
+# Smithery deployment config (https://smithery.ai). Runs the npm package `syncedge-education-mcp`
+# over stdio; the user supplies an Apify token. (Smithery's CLI publish endpoint was down when
+# this server shipped, so the file is kept ready for when submissions reopen.)
 startCommand:
   type: stdio
   configSchema:

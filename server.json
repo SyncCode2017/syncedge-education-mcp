@@ -1,11 +1,12 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.syncedge/syncedge-education-mcp",
-  "title": "Syncedge Education Syllabus",
-  "description": "MCP server that turns any learning goal into a structured study syllabus — courses, YouTube transcripts, PDF guides, GitHub repositories, and docs — using the Apify Actor syncedge_solutions/syllabus-resource-aggregator.",
-  "version": "1.0.0",
+  "name": "io.github.SyncCode2017/syncedge-education-mcp",
+  "title": "SyncEdge Education Syllabus",
+  "description": "Turn a learning goal into a study syllabus: courses, YouTube transcripts, PDFs, repos, docs.",
+  "version": "1.0.1",
+  "websiteUrl": "https://apify.com/syncedge_solutions/syllabus-resource-aggregator",
   "repository": {
-    "url": "https://github.com/syncedge/syncedge-education-mcp",
+    "url": "https://github.com/SyncCode2017/syncedge-education-mcp",
     "source": "github"
   },
   "packages": [
@@ -13,14 +14,15 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "syncedge-education-mcp",
-      "version": "1.0.0",
+      "version": "1.0.1",
+      "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "APIFY_TOKEN",
-          "description": "Apify API token used to run the syllabus Actor",
+          "description": "Apify personal API token (Apify Console -> Settings -> API & Integrations). The tools run a pay-per-event Apify Actor on this account.",
           "isRequired": true,
           "isSecret": true
         }

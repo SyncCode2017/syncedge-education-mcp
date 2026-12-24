@@ -1,8 +1,18 @@
 {
   "name": "syncedge-education-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "mcpName": "io.github.SyncCode2017/syncedge-education-mcp",
   "description": "MCP server that turns any learning goal into a structured study syllabus (courses, YouTube transcripts, PDFs, repos, docs) using the Apify Actor syncedge_solutions/syllabus-resource-aggregator.",
   "license": "MIT",
+  "author": "SyncEdge Solutions",
+  "homepage": "https://github.com/SyncCode2017/syncedge-education-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SyncCode2017/syncedge-education-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SyncCode2017/syncedge-education-mcp/issues"
+  },
   "type": "module",
   "bin": {
     "syncedge-education-mcp": "dist/index.js"
@@ -11,8 +21,12 @@
     "dist",
     "llms.txt",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "server.json"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "keywords": [
     "mcp",
     "model-context-protocol",
@@ -21,7 +35,9 @@
     "syllabus",
     "study-plan",
     "youtube-transcript",
-    "rag"
+    "rag",
+    "claude",
+    "cursor"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

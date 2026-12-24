@@ -3,6 +3,11 @@
 > MCP server (stdio) that turns a learning goal into a structured, week-by-week study syllabus with real
 > courses, YouTube videos and transcripts, PDF guides, GitHub repositories, and documentation.
 
+## Install
+- npm: `npx -y syncedge-education-mcp@latest` (package `syncedge-education-mcp`)
+- Official MCP registry id: `io.github.SyncCode2017/syncedge-education-mcp`
+- Environment: `APIFY_TOKEN` is required; `SYLLABUS_ACTOR_ID` is optional.
+
 ## What it is for
 Call the tool `build_study_syllabus` when a user asks for a learning path, study plan, curriculum,
 "roadmap to learn X", or a curated shortlist of resources on a topic. It runs the Apify Actor
@@ -34,5 +39,7 @@ the header `Authorization: Bearer <APIFY_TOKEN>`. The tool is exposed as
 `syncedge_solutions--syllabus-resource-aggregator`.
 
 ## Source of truth
+- Source code: https://github.com/SyncCode2017/syncedge-education-mcp
+- npm package: https://www.npmjs.com/package/syncedge-education-mcp
 - Apify Actor: https://apify.com/syncedge_solutions/syllabus-resource-aggregator
 - Output schema: `OUTPUT` key-value record, `schemaVersion` "1.0.0"; dataset items are one resource each.
