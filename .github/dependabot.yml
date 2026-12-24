@@ -5,13 +5,26 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Keep open PRs on top of main so CI never runs against a stale base.
+    rebase-strategy: auto
     groups:
       minor-and-patch:
         update-types:
           - minor
           - patch
+    # Majors (zod 4, typescript 7, @types/node 26) break the build; bump those by hand.
+    ignore:
+      - dependency-name: '*'
+        update-types:
+          - version-update:semver-major
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    rebase-strategy: auto
+    ignore:
+      - dependency-name: '*'
+        update-types:
+          - version-update:semver-major
+

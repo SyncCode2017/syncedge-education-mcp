@@ -213,6 +213,9 @@ describe('publishing guard', () => {
     const DEPENDABOT = read('.github/dependabot.yml');
     expect(DEPENDABOT).toMatch(/package-ecosystem: npm/);
     expect(DEPENDABOT).toMatch(/package-ecosystem: github-actions/);
+    // Automatic major bumps (zod 4, typescript 7) would turn CI red on main.
+    expect(DEPENDABOT).toMatch(/version-update:semver-major/);
+    expect(DEPENDABOT).toMatch(/rebase-strategy: auto/);
   });
 });
 
