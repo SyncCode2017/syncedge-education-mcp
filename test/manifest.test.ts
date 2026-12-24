@@ -9,7 +9,9 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SERVER_VERSION } from '../src/server.js';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { createServer, SERVER_VERSION } from '../src/server.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file: string): string => readFileSync(path.join(ROOT, file), 'utf8');
@@ -52,7 +54,7 @@ interface ServerJson {
 
 const pkg = JSON.parse(read('package.json')) as PackageJson;
 const SERVER_JSON = JSON.parse(read('server.json')) as ServerJson;
-const GLAMA = JSON.parse(read('glama.json')) as { maintainers: string[] };
+const GLAMA = JSON.parse(read('glama.json')) as { $schema?: string; maintainers: string[] };
 const README = read('README.md');
 const LLMS = read('llms.txt');
 const SMITHERY = read('smithery.yaml');
@@ -181,5 +183,103 @@ describe('publishing guard', () => {
     expect(SMITHERY).toContain('syncedge-education-mcp@latest');
     expect(SMITHERY).toMatch(/APIFY_TOKEN/);
     expect(GLAMA.maintainers).toContain('SyncCode2017');
+    expect(GLAMA.$schema).toBe('https://glama.ai/mcp/schemas/server.json');
+  });
+
+  it('ships CI, code scanning and dependency updates for the maintenance signals', () => {
+    const CI = read('.github/workflows/ci.yml');
+    expect(CI).toMatch(/npm ci/);
+    expect(CI).toMatch(/npm run typecheck/);
+    expect(CI).toMatch(/npm test/);
+    expect(CI).toMatch(/npm run build/);
+    expect(CI).toMatch(/npm run smoke/);
+    // The matrix must stay inside engines.node (>=20).
+    const matrix = CI.match(/node:\s*\[([^\]]+)\]/)?.[1] ?? '';
+    const versions = matrix.split(',').map((value) => Number(value.trim()));
+    expect(versions.length).toBeGreaterThan(0);
+    for (const version of versions) expect(version).toBeGreaterThanOrEqual(20);
+    expect(CI).toMatch(/setup-node/);
+
+    const CODEQL = read('.github/workflows/codeql.yml');
+    expect(CODEQL).toMatch(/github\/codeql-action\/init/);
+    expect(CODEQL).toMatch(/github\/codeql-action\/analyze/);
+    expect(CODEQL).toMatch(/javascript-typescript/);
+    expect(CODEQL).toMatch(/security-events: write/);
+
+    const DEPENDABOT = read('.github/dependabot.yml');
+    expect(DEPENDABOT).toMatch(/package-ecosystem: npm/);
+    expect(DEPENDABOT).toMatch(/package-ecosystem: github-actions/);
+  });
+});
+
+interface RegisteredTool {
+  name: string;
+  description?: string;
+  inputSchema?: { properties?: Record<string, { description?: string }> };
+}
+
+/** Lists the tools over a real MCP handshake, so we assert what Glama/NPM clients see. */
+async function registeredTools(): Promise<RegisteredTool[]> {
+  const server = createServer({ token: 'apify_api_fake_token' });
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: 'syncedge-education-mcp-descriptions', version: '1.0.0' });
+  await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+  try {
+    const { tools } = await client.listTools();
+    return tools as RegisteredTool[];
+  } finally {
+    await client.close();
+    await server.close();
+  }
+}
+
+/**
+ * Glama's Tool Definition Quality Score (TDQS) rates every tool on purpose clarity,
+ * usage guidelines, behavioural transparency, parameter semantics, conciseness and
+ * completeness, and the discovery score only passes with an A/B tier. These guards keep
+ * the two descriptions above that bar.
+ */
+describe('tool descriptions (Glama TDQS guard)', () => {
+  it('states purpose, usage guidance, side effects, cost and auth for both tools', async () => {
+    const tools = await registeredTools();
+    expect(tools.map((tool) => tool.name).sort()).toEqual(TOOL_NAMES);
+
+    const build = tools.find((tool) => tool.name === 'build_study_syllabus')!;
+    const read = tools.find((tool) => tool.name === 'get_syllabus_run')!;
+
+    for (const tool of [build, read]) {
+      const description = tool.description ?? '';
+      // Front-loaded purpose statement.
+      expect(description.length, `${tool.name} description is empty`).toBeGreaterThan(200);
+      expect(description.length, `${tool.name} description is too long`).toBeLessThan(2000);
+      // Behavioural transparency: auth + side effects/cost.
+      expect(description, `${tool.name} must name the required token`).toContain('APIFY_TOKEN');
+      expect(description, `${tool.name} must disclose side effects`).toMatch(/Side effects/i);
+      // Disambiguation from the sibling tool.
+      expect(description, `${tool.name} must reference the other tool`).toContain(
+        tool.name === 'build_study_syllabus' ? 'get_syllabus_run' : 'build_study_syllabus',
+      );
+    }
+
+    // Usage guidelines + pricing semantics on the paying tool.
+    expect(build.description).toMatch(/Do not use it/);
+    expect(build.description).toContain('$0.04');
+    expect(build.description).toMatch(/runId/);
+    // The read tool must promise that it is free and read-only.
+    expect(read.description).toMatch(/read-only/i);
+    expect(read.description).toMatch(/never charges|does not charge/);
+    expect(read.description).toMatch(/Do not use it/);
+  });
+
+  it('documents every parameter of both tools', async () => {
+    const tools = await registeredTools();
+    for (const tool of tools) {
+      const properties = tool.inputSchema?.properties ?? {};
+      expect(Object.keys(properties).length, `${tool.name} exposes no parameters`).toBeGreaterThan(0);
+      for (const [name, property] of Object.entries(properties)) {
+        expect(property.description, `${tool.name}.${name} has no description`).toBeTruthy();
+        expect((property.description ?? '').length).toBeGreaterThan(15);
+      }
+    }
   });
 });

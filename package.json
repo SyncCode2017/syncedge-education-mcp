@@ -1,6 +1,6 @@
 {
   "name": "syncedge-education-mcp",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "mcpName": "io.github.SyncCode2017/syncedge-education-mcp",
   "description": "MCP server that turns any learning goal into a structured study syllabus (courses, YouTube transcripts, PDFs, repos, docs) using the Apify Actor syncedge_solutions/syllabus-resource-aggregator.",
   "license": "MIT",

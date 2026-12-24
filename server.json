@@ -3,7 +3,7 @@
   "name": "io.github.SyncCode2017/syncedge-education-mcp",
   "title": "SyncEdge Education Syllabus",
   "description": "Turn a learning goal into a study syllabus: courses, YouTube transcripts, PDFs, repos, docs.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "websiteUrl": "https://apify.com/syncedge_solutions/syllabus-resource-aggregator",
   "repository": {
     "url": "https://github.com/SyncCode2017/syncedge-education-mcp",
@@ -14,7 +14,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "syncedge-education-mcp",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
