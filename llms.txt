@@ -38,6 +38,12 @@ Add `https://mcp.apify.com?tools=syncedge_solutions/syllabus-resource-aggregator
 the header `Authorization: Bearer <APIFY_TOKEN>`. The tool is exposed as
 `syncedge_solutions--syllabus-resource-aggregator`.
 
+## Examples
+- `examples/rag_syllabus_builder.py`: turns a syllabus run (its `OUTPUT` record) into RAG documents —
+  one JSONL document per resource plus one for the study plan — with offline `--dry-run` and `--search`
+  modes and an optional `--ask` LangChain/OpenAI question-answering path.
+- `examples/README.md`: every flag, the cost and the document shape.
+
 ## Source of truth
 - Source code: https://github.com/SyncCode2017/syncedge-education-mcp
 - npm package: https://www.npmjs.com/package/syncedge-education-mcp

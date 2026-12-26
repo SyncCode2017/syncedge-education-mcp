@@ -234,6 +234,22 @@ Pricing comes from the Apify Actor (pay-per-event):
 cost more than that. A run that finds no resources is free. The price list always lives on the
 [Actor page](https://apify.com/syncedge_solutions/syllabus-resource-aggregator).
 
+## Examples
+
+[`examples/rag_syllabus_builder.py`](./examples/rag_syllabus_builder.py) turns a syllabus run into a RAG
+index: it runs the Actor, reads the run's `OUTPUT` record, emits one document per resource plus one for
+the study plan (JSONL), searches them offline, and can answer questions over them with LangChain.
+
+```bash
+# live run -> documents you can load into any vector store
+python3 examples/rag_syllabus_builder.py --skill "Rust programming" --weeks 6 --hours-per-week 5 --out rust.jsonl
+
+# no token, no network: score the bundled fixture
+python3 examples/rag_syllabus_builder.py --dry-run --search "ownership and borrowing"
+```
+
+[`examples/README.md`](./examples/README.md) documents every flag, the cost and the document shape.
+
 ## Limitations
 
 - YouTube transcripts depend on public captions; unavailable or disabled captions show up as

@@ -6,3 +6,7 @@ docs/
 .env.*
 !.env.example
 .DS_Store
+
+# python examples
+__pycache__/
+*.pyc
