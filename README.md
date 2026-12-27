@@ -20,6 +20,10 @@ npx -y syncedge-education-mcp@latest    # npm: https://www.npmjs.com/package/syn
 Also listed in the official MCP registry as
 [`io.github.SyncCode2017/syncedge-education-mcp`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.SyncCode2017/syncedge-education-mcp).
 
+[![Syncedge Education Syllabus MCP server](https://mcprush.com/badge/syncedge-education-syllabus-mcp/card.svg)](https://mcprush.com/to/syncedge-education-syllabus-mcp?ref=badge)
+
+[![mcprush](https://img.shields.io/endpoint?url=https%3A%2F%2Fmcprush.com%2Fbadge%2Fsyncedge-education-syllabus-mcp%2Fshields.json)](https://mcprush.com/to/syncedge-education-syllabus-mcp?ref=badge)
+
 ## For AI Agents
 
 Add this to your agent's system prompt (or tool description) so it knows when to reach for the tool:
@@ -42,34 +46,34 @@ A machine-readable summary of this repo is in [`llms.txt`](./llms.txt).
 ## Tools
 
 
-| Tool | What it does |
-| --- | --- |
+| Tool                   | What it does                                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `build_study_syllabus` | Runs the Actor for a topic and returns the report: run metrics, weekly plan, resource list, warnings, Markdown syllabus |
-| `get_syllabus_run` | Reads or polls an existing run by `runId` — no extra charge, useful for long runs or re-reads |
+| `get_syllabus_run`     | Reads or polls an existing run by `runId` — no extra charge, useful for long runs or re-reads                           |
 
 ### `build_study_syllabus` arguments
 
-| Argument | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `skill` **(required)** | string | — | Topic to learn, e.g. `"Rust programming"` |
-| `goals` | string[] | Actor default | Concrete outcomes that rank resources and title weeks |
-| `level` | `beginner` \| `intermediate` \| `advanced` | `beginner` | Starting experience level |
-| `timeframeWeeks` | integer 1–52 | `12` | Weeks to spread the plan across |
-| `hoursPerWeek` | number 1–60 | `12` | Study hours available per week |
-| `pricing` | `free` \| `paid` \| `both` | `both` | Only free/audit-friendly resources, only paid, or both |
-| `platforms` | array of `youtube`, `coursera`, `udemy`, `pdf`, `github`, `docs`, `web` | all seven | Sources to search |
-| `seedUrls` | string[] (max 25) | `[]` | Extra public URLs to extract from directly |
-| `includeTranscripts` | boolean | `true` | Downloads captions; **$0.01 per extracted transcript** |
-| `maxTranscriptChars` | integer 500–50000 | `8000` | Characters kept per transcript |
-| `maxResultsPerPlatform` | integer 1–15 | `5` | Resources kept per platform |
-| `language` | ISO code, e.g. `en`, `en-GB` | `en` | Search language and preferred caption track |
-| `useApifyProxy` | boolean | `false` | Route scraping through Apify Proxy |
-| `maxChargeUsd` | number 0.1–10 | `0.1` | Pay-per-event cap for the run |
-| `maxWaitMinutes` | number 0.5–15 | `8` | How long the tool waits for the run to finish |
-| `includeMarkdown` | boolean | `true` | Append the Actor's Markdown syllabus to the report |
-| `includeTranscriptText` | boolean | `false` | Inline transcript text (keeps context small when off) |
-| `transcriptCharsPerVideo` | integer 200–8000 | `1200` | Characters of transcript text per video |
-| `maxResources` | integer 1–100 | `25` | Resources listed in the report |
+| Argument                  | Type                                                                    | Default       | Notes                                                  |
+| ------------------------- | ----------------------------------------------------------------------- | ------------- | ------------------------------------------------------ |
+| `skill` **(required)**    | string                                                                  | —             | Topic to learn, e.g. `"Rust programming"`              |
+| `goals`                   | string[]                                                                | Actor default | Concrete outcomes that rank resources and title weeks  |
+| `level`                   | `beginner` \| `intermediate` \| `advanced`                              | `beginner`    | Starting experience level                              |
+| `timeframeWeeks`          | integer 1–52                                                            | `12`          | Weeks to spread the plan across                        |
+| `hoursPerWeek`            | number 1–60                                                             | `12`          | Study hours available per week                         |
+| `pricing`                 | `free` \| `paid` \| `both`                                              | `both`        | Only free/audit-friendly resources, only paid, or both |
+| `platforms`               | array of `youtube`, `coursera`, `udemy`, `pdf`, `github`, `docs`, `web` | all seven     | Sources to search                                      |
+| `seedUrls`                | string[] (max 25)                                                       | `[]`          | Extra public URLs to extract from directly             |
+| `includeTranscripts`      | boolean                                                                 | `true`        | Downloads captions; **$0.01 per extracted transcript** |
+| `maxTranscriptChars`      | integer 500–50000                                                       | `8000`        | Characters kept per transcript                         |
+| `maxResultsPerPlatform`   | integer 1–15                                                            | `5`           | Resources kept per platform                            |
+| `language`                | ISO code, e.g. `en`, `en-GB`                                            | `en`          | Search language and preferred caption track            |
+| `useApifyProxy`           | boolean                                                                 | `false`       | Route scraping through Apify Proxy                     |
+| `maxChargeUsd`            | number 0.1–10                                                           | `0.1`         | Pay-per-event cap for the run                          |
+| `maxWaitMinutes`          | number 0.5–15                                                           | `8`           | How long the tool waits for the run to finish          |
+| `includeMarkdown`         | boolean                                                                 | `true`        | Append the Actor's Markdown syllabus to the report     |
+| `includeTranscriptText`   | boolean                                                                 | `false`       | Inline transcript text (keeps context small when off)  |
+| `transcriptCharsPerVideo` | integer 200–8000                                                        | `1200`        | Characters of transcript text per video                |
+| `maxResources`            | integer 1–100                                                           | `25`          | Resources listed in the report                         |
 
 `get_syllabus_run` takes `runId` plus the last four report options.
 
@@ -202,10 +206,10 @@ or `maxResources` to trim it further, and `includeTranscriptText: true` to inlin
 
 ## Configuration
 
-| Environment variable | Required | Purpose |
-| --- | --- | --- |
-| `APIFY_TOKEN` | yes | Apify API token used to start runs and read their output |
-| `SYLLABUS_ACTOR_ID` | no | Override the Actor being called (default `syncedge_solutions~syllabus-resource-aggregator`) |
+| Environment variable | Required | Purpose                                                                                     |
+| -------------------- | -------- | ------------------------------------------------------------------------------------------- |
+| `APIFY_TOKEN`        | yes      | Apify API token used to start runs and read their output                                    |
+| `SYLLABUS_ACTOR_ID`  | no       | Override the Actor being called (default `syncedge_solutions~syllabus-resource-aggregator`) |
 
 The server speaks MCP over **stdio** — logs go to stderr, stdout carries only protocol messages. It
 never writes to your filesystem and stores nothing; every result lives in the Apify run it created.
@@ -224,11 +228,11 @@ never writes to your filesystem and stores nothing; every result lives in the Ap
 
 Pricing comes from the Apify Actor (pay-per-event):
 
-| Event | Price |
-| --- | --- |
-| Syllabus generated | $0.04 per run that returns at least one resource |
-| YouTube transcript extracted | $0.01 per video |
-| Actor start | $0.00005 |
+| Event                        | Price                                            |
+| ---------------------------- | ------------------------------------------------ |
+| Syllabus generated           | $0.04 per run that returns at least one resource |
+| YouTube transcript extracted | $0.01 per video                                  |
+| Actor start                  | $0.00005                                         |
 
 `maxChargeUsd` (default `0.1`) is passed to Apify as `maxTotalChargeUsd`, so a tool call can never
 cost more than that. A run that finds no resources is free. The price list always lives on the
@@ -238,14 +242,14 @@ cost more than that. A run that finds no resources is free. The price list alway
 
 Ready-to-run integrations that call the same Actor outside an MCP client.
 
-| Example | What it shows |
-| --- | --- |
-| [`examples/rag_syllabus_builder.py`](examples/rag_syllabus_builder.py) | Turns a syllabus run into a RAG index: one JSONL document per resource plus one for the study plan, offline `--search`, and an `--ask` LangChain path |
-| [`examples/n8n/weekly-syllabus-digest.json`](examples/n8n/weekly-syllabus-digest.json) | An n8n schedule that builds a syllabus every Monday and posts one digest message to Slack or Discord |
-| [`examples/n8n/syllabus-plan-api.json`](examples/n8n/syllabus-plan-api.json) | An n8n webhook that answers with a compact JSON study plan for any `skill` |
-| [`examples/n8n/README.md`](examples/n8n/README.md) | Import steps, the `Apify token` Header Auth credential, every Config field, cost and limits |
-| [`examples/make/README.md`](examples/make/README.md) | The same two scenarios, built module by module in Make.com |
-| [`examples/README.md`](examples/README.md) | Flags, the document shape, the cost and the offline check |
+| Example                                                                                | What it shows                                                                                                                                         |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`examples/rag_syllabus_builder.py`](examples/rag_syllabus_builder.py)                 | Turns a syllabus run into a RAG index: one JSONL document per resource plus one for the study plan, offline `--search`, and an `--ask` LangChain path |
+| [`examples/n8n/weekly-syllabus-digest.json`](examples/n8n/weekly-syllabus-digest.json) | An n8n schedule that builds a syllabus every Monday and posts one digest message to Slack or Discord                                                  |
+| [`examples/n8n/syllabus-plan-api.json`](examples/n8n/syllabus-plan-api.json)           | An n8n webhook that answers with a compact JSON study plan for any `skill`                                                                            |
+| [`examples/n8n/README.md`](examples/n8n/README.md)                                     | Import steps, the `Apify token` Header Auth credential, every Config field, cost and limits                                                           |
+| [`examples/make/README.md`](examples/make/README.md)                                   | The same two scenarios, built module by module in Make.com                                                                                            |
+| [`examples/README.md`](examples/README.md)                                             | Flags, the document shape, the cost and the offline check                                                                                             |
 
 ```bash
 # live run -> documents you can load into any vector store
