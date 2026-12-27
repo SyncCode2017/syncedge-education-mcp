@@ -1,0 +1,312 @@
+{
+  "name": "Weekly study syllabus digest -> chat",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "b3c0a1e0-0003-4000-8000-000000000001",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-actor",
+              "name": "actor",
+              "value": "syncedge_solutions~syllabus-resource-aggregator",
+              "type": "string"
+            },
+            {
+              "id": "cfg-skill",
+              "name": "skill",
+              "value": "Rust programming",
+              "type": "string"
+            },
+            {
+              "id": "cfg-goals",
+              "name": "goals",
+              "value": "Understand ownership and borrowing\nBuild a command-line tool in Rust",
+              "type": "string"
+            },
+            {
+              "id": "cfg-level",
+              "name": "level",
+              "value": "beginner",
+              "type": "string"
+            },
+            {
+              "id": "cfg-weeks",
+              "name": "timeframeWeeks",
+              "value": 6,
+              "type": "number"
+            },
+            {
+              "id": "cfg-hours",
+              "name": "hoursPerWeek",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "cfg-pricing",
+              "name": "pricing",
+              "value": "free",
+              "type": "string"
+            },
+            {
+              "id": "cfg-platforms",
+              "name": "platforms",
+              "value": "youtube,github,docs",
+              "type": "string"
+            },
+            {
+              "id": "cfg-transcripts",
+              "name": "includeTranscripts",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "cfg-results",
+              "name": "maxResultsPerPlatform",
+              "value": 4,
+              "type": "number"
+            },
+            {
+              "id": "cfg-charge",
+              "name": "maxChargeUsd",
+              "value": 0.5,
+              "type": "number"
+            },
+            {
+              "id": "cfg-format",
+              "name": "notifyFormat",
+              "value": "slack",
+              "type": "string"
+            },
+            {
+              "id": "cfg-hook",
+              "name": "notifyWebhookUrl",
+              "value": "https://hooks.slack.com/services/REPLACE/REPLACE/REPLACE",
+              "type": "string"
+            },
+            {
+              "id": "cfg-max-weeks",
+              "name": "maxWeeksInMessage",
+              "value": 4,
+              "type": "number"
+            },
+            {
+              "id": "cfg-max-resources",
+              "name": "maxResourcesInMessage",
+              "value": 8,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b3c0a1e0-0003-4000-8000-000000000002",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/{{ $json.actor }}/run-sync",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "outputRecordKey",
+              "value": "OUTPUT"
+            },
+            {
+              "name": "maxTotalChargeUsd",
+              "value": "={{ $json.maxChargeUsd }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ skill: $json.skill, goals: String($json.goals || '').split('\\n').map((goal) => goal.trim()).filter(Boolean), level: $json.level, timeframeWeeks: Number($json.timeframeWeeks), hoursPerWeek: Number($json.hoursPerWeek), pricing: $json.pricing, platforms: String($json.platforms || '').split(',').map((platform) => platform.trim()).filter(Boolean), includeTranscripts: $json.includeTranscripts === true, maxResultsPerPlatform: Number($json.maxResultsPerPlatform) }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "b3c0a1e0-0003-4000-8000-000000000003",
+      "name": "Apify syllabus",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        400,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "apify-token",
+          "name": "Apify token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-syllabus",
+              "leftValue": "={{ $json.syllabus && $json.syllabus.weeks }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b3c0a1e0-0003-4000-8000-000000000004",
+      "name": "Has plan",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// OUTPUT record -> one chat message plus a structured digest. No network calls here.\nconst config = $('Config').first().json;\nconst record = $input.first().json || {};\nconst syllabus = record.syllabus || {};\nconst summary = record.summary || {};\nconst weeks = Array.isArray(syllabus.weeks) ? syllabus.weeks : [];\nconst warnings = Array.isArray(record.warnings) ? record.warnings : [];\nconst maxWeeks = Number(config.maxWeeksInMessage) > 0 ? Number(config.maxWeeksInMessage) : 4;\nconst maxResources = Number(config.maxResourcesInMessage) > 0 ? Number(config.maxResourcesInMessage) : 8;\n\n// 132 minutes -> 2.2 h, without pulling in a date library.\nconst hours = (minutes) => (typeof minutes === 'number' ? Math.round(minutes / 6) / 10 : null);\n\nconst ranked = (Array.isArray(record.resources) ? record.resources : [])\n  .slice()\n  .sort((a, b) => (b.relevanceScore || 0) - (a.relevanceScore || 0));\nconst topResources = ranked.slice(0, maxResources);\nconst shownWeeks = weeks.slice(0, maxWeeks);\n\nconst lines = [];\nlines.push(\n  'Study syllabus: ' + (syllabus.title || config.skill) + ' (' + (syllabus.level || config.level) + ', '\n  + (syllabus.timeframeWeeks || config.timeframeWeeks) + ' weeks, ' + (syllabus.hoursPerWeek || config.hoursPerWeek) + ' h/week)',\n);\nlines.push(\n  '- Resources: ' + (summary.totalResources || 0) + ' (' + (summary.withTranscripts || 0) + ' with transcripts)'\n  + ' - ' + (summary.filteredOutByPricing || 0) + ' filtered out by pricing - about '\n  + (hours(summary.totalEstimatedMinutes) || 0) + ' h of study time',\n);\nif (warnings.length > 0) {\n  lines.push('- Warnings: ' + warnings.length + ' (first: ' + warnings[0].platform + ' - ' + warnings[0].message + ')');\n}\nlines.push('- Generated: ' + (record.generatedAt || 'unknown'));\nlines.push('');\n\nshownWeeks.forEach((week) => {\n  lines.push(\n    'Week ' + week.weekNumber + ' - ' + week.title + ' (' + week.estimatedMinutes + ' of ' + week.targetMinutes + ' min planned)',\n  );\n  const firstDay = (week.days || [])[0];\n  if (firstDay) {\n    (firstDay.tasks || []).slice(0, 2).forEach((task) => {\n      const duration = typeof task.estMinutes === 'number' ? task.estMinutes + ' min' : 'planned';\n      lines.push(\n        '  - Day ' + firstDay.dayNumber + ' (' + firstDay.weekdayLabel + ') ' + task.kind + ': ' + task.title\n        + ' (' + task.platform + ', ' + duration + ')',\n      );\n    });\n  }\n  (week.resources || []).slice(0, 1).forEach((resource) => {\n    lines.push('  - Resource: ' + resource.title + ' - ' + resource.url);\n  });\n});\nif (weeks.length > shownWeeks.length) {\n  lines.push('... and ' + (weeks.length - shownWeeks.length) + ' more week(s) in the full syllabus.');\n}\n\nif (topResources.length > 0) {\n  lines.push('');\n  lines.push('Top resources:');\n  topResources.forEach((resource, index) => {\n    const parts = [resource.platform, resource.pricing];\n    if (typeof resource.durationMinutes === 'number') parts.push(resource.durationMinutes + ' min');\n    if (typeof resource.relevanceScore === 'number') parts.push('score ' + resource.relevanceScore);\n    lines.push((index + 1) + '. ' + resource.title + ' (' + parts.join(', ') + ') - ' + resource.url);\n  });\n}\n\nlines.push('');\nlines.push('Source: syncedge_solutions/syllabus-resource-aggregator - pay-per-event $0.04 per generated syllabus + $0.01 per extracted transcript.');\n\nconst message = lines.join('\\n');\n\nconst digest = {\n  skill: syllabus.title || config.skill || null,\n  level: syllabus.level || config.level || null,\n  timeframeWeeks: syllabus.timeframeWeeks || config.timeframeWeeks || null,\n  hoursPerWeek: syllabus.hoursPerWeek || config.hoursPerWeek || null,\n  goals: syllabus.goals || [],\n  totalResources: summary.totalResources || 0,\n  withTranscripts: summary.withTranscripts || 0,\n  totalWeeks: weeks.length,\n  totalEstimatedMinutes: summary.totalEstimatedMinutes || 0,\n  weeks: shownWeeks.map((week) => ({\n    weekNumber: week.weekNumber,\n    title: week.title,\n    goalFocus: week.goalFocus,\n    estimatedMinutes: week.estimatedMinutes,\n    targetMinutes: week.targetMinutes,\n    resources: (week.resources || []).map((resource) => resource.url),\n  })),\n  topResources: topResources.map((resource) => ({\n    title: resource.title,\n    url: resource.url,\n    platform: resource.platform,\n    pricing: resource.pricing,\n    durationMinutes: typeof resource.durationMinutes === 'number' ? resource.durationMinutes : null,\n    relevanceScore: typeof resource.relevanceScore === 'number' ? resource.relevanceScore : null,\n  })),\n  warnings: warnings.slice(0, 5),\n  generatedAt: record.generatedAt || null,\n};\n\nreturn [\n  {\n    json: {\n      digest,\n      message,\n      notification: config.notifyFormat === 'discord' ? { content: message } : { text: message },\n      notifyWebhookUrl: config.notifyWebhookUrl,\n    },\n  },\n];"
+      },
+      "id": "b3c0a1e0-0003-4000-8000-000000000005",
+      "name": "Format digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.notifyWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.notification) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "b3c0a1e0-0003-4000-8000-000000000006",
+      "name": "Notify webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Apify syllabus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify syllabus": {
+      "main": [
+        [
+          {
+            "node": "Has plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has plan": {
+      "main": [
+        [
+          {
+            "node": "Format digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format digest": {
+      "main": [
+        [
+          {
+            "node": "Notify webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

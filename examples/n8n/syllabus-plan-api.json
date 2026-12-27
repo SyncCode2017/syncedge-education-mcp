@@ -1,0 +1,210 @@
+{
+  "name": "Study plan API -> webhook JSON",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "syllabus-plan",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b4c0a1e0-0004-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b4c0a1e0-0004-4000-8000-0000000000ff"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-skill",
+              "leftValue": "={{ $json.body.skill }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b4c0a1e0-0004-4000-8000-000000000002",
+      "name": "Has skill?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'INVALID_INPUT', message: 'POST a JSON body with skill: the topic to learn, e.g. {\"skill\": \"Rust programming\"}', source: 'syncedge_solutions/syllabus-resource-aggregator' }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "b4c0a1e0-0004-4000-8000-000000000003",
+      "name": "Respond 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/syncedge_solutions~syllabus-resource-aggregator/run-sync",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "outputRecordKey",
+              "value": "OUTPUT"
+            },
+            {
+              "name": "maxTotalChargeUsd",
+              "value": "={{ Math.min(Math.max(Number($json.body.maxChargeUsd) || 0.1, 0.1), 1) }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ skill: $json.body.skill, goals: Array.isArray($json.body.goals) ? $json.body.goals : [], level: $json.body.level || 'beginner', timeframeWeeks: Number($json.body.timeframeWeeks) || 12, hoursPerWeek: Number($json.body.hoursPerWeek) || 12, pricing: $json.body.pricing || 'both', platforms: Array.isArray($json.body.platforms) && $json.body.platforms.length > 0 ? $json.body.platforms : ['youtube', 'docs', 'github'], includeTranscripts: $json.body.includeTranscripts === true, maxResultsPerPlatform: Math.min(Math.max(Number($json.body.maxResultsPerPlatform) || 3, 1), 10), language: $json.body.language || 'en' }) }}",
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "b4c0a1e0-0004-4000-8000-000000000004",
+      "name": "Apify syllabus",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        400,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "apify-token",
+          "name": "Apify token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// OUTPUT record -> one compact study plan for the caller. No network calls here.\nconst request = $('Webhook').first().json.body || {};\nconst record = $input.first().json || {};\nconst source = 'syncedge_solutions/syllabus-resource-aggregator';\n\n// run-sync with \"Never Error\" hands us Apify's error body instead of a throw, so answer with a\n// structured error the caller can act on rather than letting n8n return a bare 500.\nif (!record.syllabus || !Array.isArray(record.syllabus.weeks)) {\n  const message = record.error && record.error.message ? record.error.message : 'the Actor returned no syllabus record';\n  return [{ json: { ok: false, error: 'ACTOR_FAILED', message, source } }];\n}\n\nconst syllabus = record.syllabus;\nconst summary = record.summary || {};\nconst requested = Number(request.maxResources);\nconst maxResources = requested > 0 ? Math.min(requested, 25) : 10;\n\nconst weeks = syllabus.weeks.map((week) => ({\n  weekNumber: week.weekNumber,\n  title: week.title,\n  goalFocus: week.goalFocus,\n  estimatedMinutes: week.estimatedMinutes,\n  targetMinutes: week.targetMinutes,\n  resources: (week.resources || []).map((resource) => ({\n    title: resource.title,\n    url: resource.url,\n    platform: resource.platform,\n    pricing: resource.pricing,\n    hasTranscript: resource.hasTranscript === true,\n  })),\n}));\n\nconst resources = (Array.isArray(record.resources) ? record.resources : [])\n  .slice()\n  .sort((a, b) => (b.relevanceScore || 0) - (a.relevanceScore || 0))\n  .slice(0, maxResources)\n  .map((resource) => ({\n    title: resource.title,\n    url: resource.url,\n    platform: resource.platform,\n    kind: resource.kind,\n    pricing: resource.pricing,\n    durationMinutes: typeof resource.durationMinutes === 'number' ? resource.durationMinutes : null,\n    relevanceScore: typeof resource.relevanceScore === 'number' ? resource.relevanceScore : null,\n    hasTranscript: !!(resource.transcript && resource.transcript.fullText),\n  }));\n\nreturn [\n  {\n    json: {\n      ok: true,\n      skill: syllabus.title || request.skill || null,\n      level: syllabus.level || null,\n      timeframeWeeks: syllabus.timeframeWeeks || null,\n      hoursPerWeek: syllabus.hoursPerWeek || null,\n      goals: syllabus.goals || [],\n      summary: {\n        totalResources: summary.totalResources || 0,\n        withTranscripts: summary.withTranscripts || 0,\n        totalWeeks: summary.totalWeeks || weeks.length,\n        totalEstimatedMinutes: summary.totalEstimatedMinutes || 0,\n        warningCount: summary.warningCount || 0,\n      },\n      weeks,\n      resources,\n      warnings: (Array.isArray(record.warnings) ? record.warnings : []).slice(0, 5),\n      generatedAt: record.generatedAt || null,\n      source,\n      costNotice: 'Pay-per-event: $0.04 per generated syllabus + $0.01 per extracted transcript. includeTranscripts is off in this blueprint unless the caller sends includeTranscripts: true.',\n    },\n  },\n];"
+      },
+      "id": "b4c0a1e0-0004-4000-8000-000000000005",
+      "name": "Compose plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "b4c0a1e0-0004-4000-8000-000000000006",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        800,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Has skill?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has skill?": {
+      "main": [
+        [
+          {
+            "node": "Apify syllabus",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify syllabus": {
+      "main": [
+        [
+          {
+            "node": "Compose plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose plan": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

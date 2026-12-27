@@ -42,6 +42,15 @@ the header `Authorization: Bearer <APIFY_TOKEN>`. The tool is exposed as
 - `examples/rag_syllabus_builder.py`: turns a syllabus run (its `OUTPUT` record) into RAG documents —
   one JSONL document per resource plus one for the study plan — with offline `--dry-run` and `--search`
   modes and an optional `--ask` LangChain/OpenAI question-answering path.
+- `examples/n8n/weekly-syllabus-digest.json`: importable n8n workflow — weekly schedule, builds a
+  syllabus, posts one digest message (weeks, top resources, warnings) to a Slack/Discord-style webhook.
+- `examples/n8n/syllabus-plan-api.json`: importable n8n workflow — `POST /webhook/syllabus-plan` returns
+  a compact JSON study plan (weeks + top resources); missing `skill` returns HTTP 400.
+- `examples/n8n/README.md` and `examples/make/README.md`: import/setup steps, the `Apify token` Header
+  Auth credential, cost, and the Make.com module-by-module versions of the same two scenarios.
+- All blueprints call `POST /v2/acts/syncedge_solutions~syllabus-resource-aggregator/run-sync` with
+  `outputRecordKey=OUTPUT` and a `maxTotalChargeUsd` cap, because the study plan lives in the `OUTPUT`
+  record (dataset items are one resource each).
 - `examples/README.md`: every flag, the cost and the document shape.
 
 ## Source of truth

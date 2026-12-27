@@ -7,6 +7,10 @@ outside an MCP client.
 | Example | What it shows | Needs |
 | --- | --- | --- |
 | [`rag_syllabus_builder.py`](rag_syllabus_builder.py) | Turn a syllabus run into retrieval documents (JSONL), search them, and answer questions over them with LangChain | Python 3.9+ and `APIFY_TOKEN`; `langchain-openai` only for `--ask` |
+| [`n8n/weekly-syllabus-digest.json`](n8n/weekly-syllabus-digest.json) | n8n: a Monday schedule that builds a syllabus and posts one digest message to Slack or Discord | n8n + the `Apify token` Header Auth credential |
+| [`n8n/syllabus-plan-api.json`](n8n/syllabus-plan-api.json) | n8n: a `POST /webhook/syllabus-plan` endpoint that answers with a compact JSON study plan | n8n + the `Apify token` Header Auth credential |
+| [`n8n/README.md`](n8n/README.md) | Import steps, the credential, every Config field, cost and the 300 s `run-sync` limit | — |
+| [`make/README.md`](make/README.md) | The same two scenarios, built module by module in Make.com | Make.com account |
 
 ## `rag_syllabus_builder.py` — syllabus → RAG index
 
@@ -71,7 +75,42 @@ python3 rag_syllabus_builder.py --from-jsonl rust.jsonl \
 ```
 
 Only scalar metadata is emitted (tags and goals are comma-joined strings), so the same line
-loads into FAISS, Chroma, pgvector or a plain dict index without a schema change.
+loads into FAISS, Chroma, pgvector or a plain dict index without a schema change. Loading the
+JSONL into another stack is a one-liner, e.g. LlamaIndex:
+
+```python
+from llama_index.core import SimpleDirectoryReader, VectorStoreIndex
+
+documents = SimpleDirectoryReader(input_files=["rust.jsonl"]).load_data()  # JSONL, one document per line
+index = VectorStoreIndex.from_documents(documents)
+print(index.as_query_engine().query("Which resource covers the borrow checker?"))
+```
+
+## n8n blueprints and Make.com recipes
+
+Two importable n8n workflows and the matching Make.com recipes call the same Actor over the
+plain Apify REST API — no MCP client, no Python.
+
+| File | Trigger | What it does |
+| --- | --- | --- |
+| [`n8n/weekly-syllabus-digest.json`](n8n/weekly-syllabus-digest.json) | Schedule (Mondays 07:00) | Builds a syllabus from the **Config** node and posts one digest message to a Slack- or Discord-style webhook |
+| [`n8n/syllabus-plan-api.json`](n8n/syllabus-plan-api.json) | Webhook (`POST /webhook/syllabus-plan`) | Answers with a compact JSON study plan for any `skill` a caller sends; no `skill` → HTTP 400 |
+
+```bash
+curl -s -X POST https://<your-n8n-host>/webhook/syllabus-plan \
+  -H 'Content-Type: application/json' \
+  -d '{"skill": "Rust programming", "timeframeWeeks": 6, "hoursPerWeek": 5}'
+```
+
+Both read the run's `OUTPUT` key-value record
+(`POST /v2/acts/syncedge_solutions~syllabus-resource-aggregator/run-sync?outputRecordKey=OUTPUT`),
+because that is where the week-by-week plan lives — the dataset is one item per resource.
+Both cap the run with `maxTotalChargeUsd` and keep the token in a Header Auth credential named
+`Apify token`, so nothing secret lives in the workflow JSON.
+
+[`n8n/README.md`](n8n/README.md) covers import, the credential, every Config field and the
+300-second `run-sync` limit; [`make/README.md`](make/README.md) rebuilds both scenarios module
+by module in Make.com.
 
 ## Cost
 

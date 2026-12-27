@@ -236,9 +236,16 @@ cost more than that. A run that finds no resources is free. The price list alway
 
 ## Examples
 
-[`examples/rag_syllabus_builder.py`](./examples/rag_syllabus_builder.py) turns a syllabus run into a RAG
-index: it runs the Actor, reads the run's `OUTPUT` record, emits one document per resource plus one for
-the study plan (JSONL), searches them offline, and can answer questions over them with LangChain.
+Ready-to-run integrations that call the same Actor outside an MCP client.
+
+| Example | What it shows |
+| --- | --- |
+| [`examples/rag_syllabus_builder.py`](examples/rag_syllabus_builder.py) | Turns a syllabus run into a RAG index: one JSONL document per resource plus one for the study plan, offline `--search`, and an `--ask` LangChain path |
+| [`examples/n8n/weekly-syllabus-digest.json`](examples/n8n/weekly-syllabus-digest.json) | An n8n schedule that builds a syllabus every Monday and posts one digest message to Slack or Discord |
+| [`examples/n8n/syllabus-plan-api.json`](examples/n8n/syllabus-plan-api.json) | An n8n webhook that answers with a compact JSON study plan for any `skill` |
+| [`examples/n8n/README.md`](examples/n8n/README.md) | Import steps, the `Apify token` Header Auth credential, every Config field, cost and limits |
+| [`examples/make/README.md`](examples/make/README.md) | The same two scenarios, built module by module in Make.com |
+| [`examples/README.md`](examples/README.md) | Flags, the document shape, the cost and the offline check |
 
 ```bash
 # live run -> documents you can load into any vector store
@@ -248,7 +255,9 @@ python3 examples/rag_syllabus_builder.py --skill "Rust programming" --weeks 6 --
 python3 examples/rag_syllabus_builder.py --dry-run --search "ownership and borrowing"
 ```
 
-[`examples/README.md`](./examples/README.md) documents every flag, the cost and the document shape.
+The n8n blueprints and the Make.com recipes read the run's `OUTPUT` record
+(`run-sync?outputRecordKey=OUTPUT`), because that is where the week-by-week plan lives — the
+dataset is one item per resource.
 
 ## Limitations
 
